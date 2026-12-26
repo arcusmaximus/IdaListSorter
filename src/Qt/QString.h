@@ -5,9 +5,9 @@ class QString
 public:
     bool operator==(const wchar_t* psz) const
     {
-        return wcscmp(_data->GetData(), psz) == 0;
+        return wcscmp(_data.GetData(), psz) == 0;
     }
 
 private:
-    QArrayData<wchar_t>* _data;
+    QArrayDataPointer<wchar_t> _data;
 };

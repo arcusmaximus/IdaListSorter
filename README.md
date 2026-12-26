@@ -10,6 +10,6 @@ Auto-sorts the following:
 * Alt-Y popup for selecting a union member
 * Structure selection popup for the decompiler's "Convert to struct*" command.
 
-To use, simply extract glu32.dll into your IDA folder (the one containing ida64.exe). It would've been nicer to make this into a plugin, of course, but I didn't want to set up and learn the SDK just for this tiny project.
+To use, simply extract glu32.dll into your IDA folder (the one containing ida.exe). It would've been nicer to make this into a plugin, of course, but I didn't want to set up and learn the SDK just for this tiny project.
 
-Tested on IDA 7.6, 8.2, and 9.0, but should work on others too. The DLL only uses Qt functions and is thus independent from IDA internals.
+Tested on IDA 9.5, but should also work on others that use Qt6. The DLL only uses Qt functions and is thus independent from IDA internals.

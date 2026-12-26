@@ -1,19 +1,34 @@
 #pragma once
 
-struct QMetaObject
+struct QMetaObjectPrivate
 {
-    void* Super;
-    QArrayData<char>* StringData;
+    int revision;
+    int className;
+};
+
+class QMetaObject
+{
+public:
+    const char* className()
+    {
+        return rawStringData(pPrivateData->className);
+    }
+
+private:
+    const char* rawStringData(int index)
+    {
+        int offset = ((const int*)pStringData)[2 * index];
+        return pStringData + offset;
+    }
+
+    QMetaObject* pObject;
+    QMetaObject* (*pGetObject)();
+    const char* pStringData;
+    QMetaObjectPrivate* pPrivateData;
 };
 
 class QObject
 {
 public:
-    virtual QMetaObject* GetMetaObject() = 0;
-
-    const char* GetTypeName()
-    {
-        QMetaObject* pMetadata = GetMetaObject();
-        return pMetadata->StringData[0].GetData();
-    }
+    virtual QMetaObject* metaObject() = 0;
 };

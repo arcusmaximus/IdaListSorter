@@ -22,13 +22,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -96,7 +96,8 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Proxy.h" />
-    <ClInclude Include="Qt\QArrayData.h" />
+    <ClInclude Include="Qt\QAnyStringView.h" />
+    <ClInclude Include="Qt\QArrayDataPointer.h" />
     <ClInclude Include="Qt\QObject.h" />
     <ClInclude Include="Qt\QString.h" />
     <ClInclude Include="Qt\QTableView.h" />

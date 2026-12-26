@@ -4,18 +4,19 @@ using namespace std;
 
 extern "C"
 {
-    void (*QObject_setObjectName)(QObject* pObj, QString& name);
+    void (*QObject_doSetObjectName)(QObject* pObj, QString& name);
+    void (*QObject_setObjectName)(QObject* pObj, QAnyStringView& name);
     void (*QDialog_showEvent)(QObject* pDialog, QObject* pEvent);
 
     QTableView* SortPatch_TableView;
 
-    extern void SortPatch_HookSetObjectName();
+    extern void SortPatch_HookDoSetObjectName();
 
-    void SortPatch_HandleSetObjectName(QObject* pObj, QString& name)
+    void SortPatch_HandleDoSetObjectName(QObject* pObj, QString& name)
     {
-        const char* pTypeName = pObj->GetTypeName();
-        if (strcmp(pTypeName, "TChooserView") == 0 ||
-            strcmp(pTypeName, "tchooser_table_widget_t") == 0)
+        const char* pClassName = pObj->metaObject()->className();
+        if (strcmp(pClassName, "TChooserView") == 0 ||
+            strcmp(pClassName, "tchooser_table_widget_t") == 0)
         {
             QTableView* pView = (QTableView*)pObj;
             if (name == L"Choose a structure for offset" ||
@@ -34,7 +35,14 @@ extern "C"
                 SortPatch_TableView = pView;
             }
         }
-        else if (strcmp(pTypeName, "SOStructsAndUnions") == 0)
+    }
+
+    extern void SortPatch_HookSetObjectName();
+
+    void SortPatch_HandleSetObjectName(QObject* pObj, QAnyStringView& name)
+    {
+        const char* pClassName = pObj->metaObject()->className();
+        if (strcmp(pClassName, "SOStructsAndUnions") == 0)
         {
             QTreeView* pView = (QTreeView*)pObj;
             pView->setSortingEnabled(true);
@@ -59,12 +67,18 @@ void SortPatch::Apply()
     if (QModule::Core == nullptr)
         return;
 
-    QObject_setObjectName = (decltype(QObject_setObjectName))GetProcAddress(QModule::Core, "?setObjectName@QObject@QT@@QEAAXAEBVQString@2@@Z");
+    QObject_doSetObjectName = (decltype(QObject_doSetObjectName))GetProcAddress(QModule::Core, "?doSetObjectName@QObject@QT@@AEAAXAEBVQString@2@@Z");
+    QObject_setObjectName = (decltype(QObject_setObjectName))GetProcAddress(QModule::Core, "?setObjectName@QObject@QT@@QEAAXVQAnyStringView@2@@Z");
     QDialog_showEvent = (decltype(QDialog_showEvent))GetProcAddress(QModule::Widgets, "?showEvent@QDialog@QT@@MEAAXPEAVQShowEvent@2@@Z");
-    if (QObject_setObjectName == nullptr || QDialog_showEvent == nullptr)
+    if (QObject_doSetObjectName == nullptr ||
+        QObject_setObjectName == nullptr ||
+        QDialog_showEvent == nullptr)
+    {
         return;
+    }
 
     DetourTransactionBegin();
+    DetourAttach((void**)&QObject_doSetObjectName, SortPatch_HookDoSetObjectName);
     DetourAttach((void**)&QObject_setObjectName, SortPatch_HookSetObjectName);
     DetourAttach((void**)&QDialog_showEvent, SortPatch_HookDialogShowEvent);
     DetourTransactionCommit();
